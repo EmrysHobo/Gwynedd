@@ -549,41 +549,40 @@
 
   <script>
     // =========================================================================
-    // CONFIGURE YOUR 4 PAGES HERE (or click "URLs" in the top bar at any time)
+    // CONFIGURE YOUR PAGES HERE (or click "Settings" in the top bar at any time)
     // =========================================================================
     const DEFAULT_INTERVAL_SECONDS = 30;
-    const AUTO_REFRESH_MINUTES = 15; // Periodically refresh pages so forecasts stay fresh
+    const AUTO_REFRESH_MINUTES = 15; // Periodically refresh live web slides so forecasts stay fresh
+    const START_BAR_HIDDEN = true;   // Top bar starts hidden for Intune Kiosk TV (hover top-right or press H to show)
 
     const DEFAULT_SLIDES = [
       {
+        title: "Hafan Pwllheli",
+        url: "hafan-hero.html",
+        offsetY: 0,
+        zoom: 100
+      },
+      {
         title: "Pwllheli Weather",
-        url: "https://weather.metoffice.gov.uk/forecast/gckugkp5w",
-        offsetY: 280,
+        url: "pwllheli-weather.html",
+        offsetY: 0,
         zoom: 100
       },
       {
         title: "Pwllheli Tide Times",
-        url: "https://www.tidetimes.org.uk/pwllheli-tide-times",
-        offsetY: 260,
+        url: "pwllheli-tides.html",
+        offsetY: 0,
         zoom: 100
       },
       {
-        title: "XCWeather Pwllheli",
-        url: "https://www.xcweather.co.uk/forecast/Pwllheli",
-        offsetY: 220,
-        zoom: 100
-      },
-      {
-        title: "Pwllheli Wind Map",
-        // Official Windy.com embed centered on Pwllheli
-        // Replace this URL with any 4th page you want.
-        url: "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=kt&zoom=11&overlay=wind&product=ecmwf&level=surface&lat=52.8899&lon=-4.4145&message=true",
+        title: "Pwllheli Wind & Marine",
+        url: "pwllheli-wind.html",
         offsetY: 0,
         zoom: 100
       }
     ];
 
-    const STORAGE_KEY = "pwllheli_carousel_config_v2";
+    const STORAGE_KEY = "pwllheli_carousel_final_v1";
 
     // State
     let config = loadConfig();
@@ -824,7 +823,7 @@
         row.className = "field-row";
         row.innerHTML = `
           <input type="text" data-role="title" data-idx="${i}" placeholder="Slide ${i + 1} Title" value="${escapeHtml(slide.title)}" />
-          <input type="url" data-role="url" data-idx="${i}" placeholder="https://..." value="${escapeHtml(slide.url)}" />
+          <input type="text" data-role="url" data-idx="${i}" placeholder="https://... or local-page.html" value="${escapeHtml(slide.url)}" />
           <input type="number" data-role="offsetY" data-idx="${i}" min="0" max="2000" step="20" value="${Math.max(0, Number(slide.offsetY) || 0)}" title="Pixels to hide from the top of this page" />
           <input type="number" data-role="zoom" data-idx="${i}" min="50" max="250" step="5" value="${Math.max(50, Math.min(250, Number(slide.zoom) || 100))}" title="Zoom percentage for this page" />
         `;
@@ -938,16 +937,30 @@
       }
     });
 
-    // Periodic background refresh so forecasts & tides stay current all day
+    // Periodic background refresh for live web pages so forecasts & tides stay current all day
     setInterval(() => {
       stageEl.querySelectorAll(".slide iframe").forEach((iframe, idx) => {
-        if (idx !== currentIndex && config.slides[idx]) {
-          iframe.src = config.slides[idx].url;
+        const slide = config.slides[idx];
+        if (idx !== currentIndex && slide && /^https?:\/\//i.test(slide.url)) {
+          iframe.src = slide.url;
         }
       });
     }, AUTO_REFRESH_MINUTES * 60 * 1000);
 
+    // Auto-reload external web pages if the TV boots before network connects
+    window.addEventListener("online", () => {
+      stageEl.querySelectorAll(".slide iframe").forEach((iframe, idx) => {
+        const slide = config.slides[idx];
+        if (slide && /^https?:\/\//i.test(slide.url)) {
+          iframe.src = slide.url;
+        }
+      });
+    });
+
     // Init
+    if (START_BAR_HIDDEN) {
+      appEl.classList.add("bar-hidden");
+    }
     buildUI();
     setInterval(tick, 250);
   </script>

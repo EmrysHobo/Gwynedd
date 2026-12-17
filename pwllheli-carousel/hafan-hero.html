@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hafan Pwllheli Marina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Vollkorn+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #112B40;
+      color: #ffffff;
+      font-family: "Source Sans 3", "source-sans-3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #112B40 url("assets/main-img.jpg") center center / cover no-repeat;
+    }
+
+    /* Full-bleed background video matching hafanpwllheli.co.uk */
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    .hero-video.ready {
+      opacity: 1;
+    }
+
+    /* Exact .transparent-dark-background tint from delwedd.css */
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        rgba(17, 43, 64, 0.58) 0%,
+        rgba(29, 62, 89, 0.48) 45%,
+        rgba(29, 62, 89, 0.54) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(24px, 3vw, 44px) clamp(28px, 4vw, 64px);
+    }
+
+    /* Top branding row matching #top-row */
+    .top-row {
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .logo {
+      display: block;
+      max-width: clamp(130px, 12vw, 185px);
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.35));
+    }
+
+    .clock-block {
+      text-align: right;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      padding-top: 6px;
+    }
+
+    .clock-time {
+      font-family: "Source Sans 3", sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.8rem, 3vw, 2.75rem);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      margin-top: 4px;
+      font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+      font-weight: 600;
+      opacity: 0.92;
+      letter-spacing: 0.02em;
+    }
+
+    /* Center hero typography matching .fideo-title & .fideo-text */
+    .hero-center {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      text-align: center;
+      padding-bottom: clamp(32px, 6vh, 80px);
+    }
+
+    .fideo-title {
+      font-family: "Vollkorn SC", "vollkorn-sc", Georgia, serif;
+      font-weight: 600;
+      font-style: normal;
+      text-transform: uppercase;
+      font-size: clamp(2.6rem, 5.4vw, 4.75rem);
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(10, 25, 41, 0.55);
+      margin-bottom: 22px;
+    }
+
+    .hero-divider {
+      width: 150px;
+      height: 2px;
+      background-color: #ffffff;
+      border: 0;
+      margin: 0 auto 22px auto;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .fideo-text {
+      font-family: "Source Sans 3", "source-sans-3", sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+      line-height: 1.35;
+      color: #ffffff;
+      text-shadow: 0 2px 16px rgba(10, 25, 41, 0.55);
+      letter-spacing: 0.015em;
+    }
+
+    .fideo-subtext {
+      margin-top: 10px;
+      font-family: "Source Sans 3", "source-sans-3", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1rem, 1.45vw, 1.3rem);
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 2px 12px rgba(10, 25, 41, 0.5);
+    }
+
+    /* Subtle bottom marina URL strip */
+    .bottom-bar {
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <video
+      id="heroVideo"
+      class="hero-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      disablepictureinpicture
+      poster="assets/main-img.jpg"
+    >
+      <source src="https://hafanpwllheli.co.uk/bucket/download?file=/main-video.mp4" type="video/mp4" />
+    </video>
+
+    <div class="hero-overlay">
+      <header class="top-row">
+        <img src="assets/logo.png" class="logo" alt="Hafan Pwllheli Marina" />
+        <div class="clock-block" aria-live="off">
+          <div class="clock-time" id="clockTime">--:--</div>
+          <div class="clock-date" id="clockDate"></div>
+        </div>
+      </header>
+
+      <div class="hero-center">
+        <h1 class="fideo-title">Hafan Pwllheli Marina</h1>
+        <hr class="hero-divider" />
+        <p class="fideo-text">One of the finest marinas in Wales</p>
+        <p class="fideo-subtext">Un o&rsquo;r marinas gorau yng Nghymru</p>
+      </div>
+
+      <footer class="bottom-bar">
+        <span>Glan Don, Pwllheli &bull; Gwynedd &bull; LL53 5YT &bull; VHF Ch80</span>
+        <span>01758 701219 &bull; hafanpwllheli.co.uk</span>
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    // Fade video in smoothly once playing; fallback image remains visible if offline
+    const video = document.getElementById("heroVideo");
+    const markReady = () => video.classList.add("ready");
+    video.addEventListener("playing", markReady);
+    video.addEventListener("canplay", () => {
+      video.play().catch(() => {});
+    });
+    video.addEventListener("error", () => {
+      video.style.display = "none";
+    });
+    if (video.readyState >= 3) {
+      markReady();
+    }
+
+    // Live local reception clock
+    const timeEl = document.getElementById("clockTime");
+    const dateEl = document.getElementById("clockDate");
+
+    function updateClock() {
+      const now = new Date();
+      timeEl.textContent = now.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      dateEl.textContent = now.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

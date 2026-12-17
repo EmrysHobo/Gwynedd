@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pwllheli Wind &amp; Marine | Hafan Pwllheli Marina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Vollkorn+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #112B40;
+      --slate: #497B91;
+      --mist: #A4BDC8;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(164, 189, 200, 0.24);
+      --text: #ffffff;
+      --muted: #c8dce6;
+      --accent: #7dd3fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 8%, #1d4463 0%, #112B40 48%, #0a1b2a 100%);
+      color: var(--text);
+      font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: clamp(10px, 1.5vh, 18px);
+      padding: clamp(18px, 2.4vh, 32px) clamp(24px, 3vw, 48px);
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+
+    /* Header matching Hafan Pwllheli theme */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      height: clamp(44px, 5.5vh, 66px);
+      width: auto;
+      display: block;
+    }
+
+    .title-group h1 {
+      font-family: "Vollkorn SC", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: clamp(0.85rem, 1.1vw, 1rem);
+      color: var(--mist);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(125, 211, 252, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .clock-right {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      font-size: clamp(0.85rem, 1vw, 1rem);
+      color: var(--mist);
+      margin-top: 2px;
+    }
+
+    /* Legend strip */
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: clamp(0.8rem, 0.95vw, 0.92rem);
+      color: var(--muted);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: #0b1e2e;
+    }
+
+    .w-calm   { background: #86efac; color: #052e16; }
+    .w-mod    { background: #38bdf8; color: #082f49; }
+    .w-fresh  { background: #facc15; color: #422006; }
+    .w-strong { background: #fb923c; color: #431407; }
+    .w-gale   { background: #f87171; color: #450a0a; }
+    .w-storm  { background: #c084fc; color: #2e1065; }
+
+    /* Main table container */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(10px, 1.4vh, 18px) clamp(12px, 1.4vw, 20px);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    table.xc-grid {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 4px 3px;
+      table-layout: fixed;
+    }
+
+    .xc-grid th,
+    .xc-grid td {
+      text-align: center;
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+      border-radius: 7px;
+      padding: 3px 2px;
+    }
+
+    .xc-grid th.row-label {
+      width: 112px;
+      text-align: left;
+      padding-left: 10px;
+      font-size: clamp(0.75rem, 0.92vw, 0.88rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mist);
+      background: rgba(11, 30, 46, 0.45);
+    }
+
+    .day-banner {
+      background: rgba(73, 123, 145, 0.34);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      color: #ffffff;
+      font-size: clamp(0.84rem, 1.05vw, 1rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 8px !important;
+    }
+
+    .day-divider {
+      border-left: 2px solid rgba(125, 211, 252, 0.35);
+    }
+
+    .time-cell {
+      background: rgba(11, 30, 46, 0.55);
+      color: var(--mist);
+      font-weight: 700;
+      font-size: clamp(0.78rem, 0.95vw, 0.92rem);
+    }
+
+    .sky-cell {
+      font-size: clamp(1.2rem, 1.8vw, 1.65rem);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .wind-cell {
+      font-size: clamp(1rem, 1.45vw, 1.35rem);
+      font-weight: 700;
+    }
+
+    .gust-cell {
+      font-size: clamp(0.84rem, 1.08vw, 1.02rem);
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .dir-cell {
+      background: rgba(11, 30, 46, 0.45);
+      padding: 4px 2px !important;
+    }
+
+    .dir-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .dir-arrow {
+      width: clamp(18px, 1.7vw, 24px);
+      height: clamp(18px, 1.7vw, 24px);
+      display: block;
+    }
+
+    .dir-label {
+      font-size: clamp(0.68rem, 0.8vw, 0.78rem);
+      font-weight: 700;
+      color: var(--mist);
+      line-height: 1;
+    }
+
+    .force-cell {
+      background: rgba(255, 255, 255, 0.05);
+      font-size: clamp(0.8rem, 0.98vw, 0.94rem);
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .wave-cell {
+      background: rgba(56, 189, 248, 0.1);
+      font-size: clamp(0.76rem, 0.92vw, 0.88rem);
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .wave-sub {
+      display: block;
+      font-size: 0.78em;
+      color: var(--mist);
+      font-weight: 400;
+    }
+
+    .temp-cell {
+      background: rgba(255, 255, 255, 0.04);
+      font-size: clamp(0.86rem, 1.05vw, 1rem);
+      font-weight: 700;
+    }
+
+    .rain-cell {
+      background: rgba(11, 30, 46, 0.35);
+      font-size: clamp(0.78rem, 0.94vw, 0.9rem);
+      color: var(--mist);
+    }
+
+    .rain-cell.wet {
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      font-weight: 700;
+    }
+
+    .press-cell {
+      background: rgba(255, 255, 255, 0.03);
+      font-size: clamp(0.74rem, 0.88vw, 0.86rem);
+      color: var(--muted);
+    }
+
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: rgba(200, 220, 230, 0.78);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand-left">
+        <img src="assets/logo.png" alt="Hafan Pwllheli Marina" class="logo" />
+        <div class="title-group">
+          <h1>Pwllheli Wind &amp; Marine Forecast</h1>
+          <div class="subtitle">
+            <span>3-Hourly Sailing &amp; Boating Outlook &bull; Cardigan Bay</span>
+            <span class="badge">NOAA GFS Model</span>
+          </div>
+        </div>
+      </div>
+      <div class="clock-right">
+        <div class="clock-time" id="clockTime">--:--</div>
+        <div class="clock-date" id="clockDate"></div>
+      </div>
+    </header>
+
+    <div class="legend-bar">
+      <div class="legend-items">
+        <span style="font-weight:700; color:#fff; margin-right:4px;">Wind Speed (Knots):</span>
+        <span class="legend-pill w-calm">&lt; 10 kn Light</span>
+        <span class="legend-pill w-mod">10&ndash;15 kn Moderate</span>
+        <span class="legend-pill w-fresh">16&ndash;21 kn Fresh</span>
+        <span class="legend-pill w-strong">22&ndash;27 kn Strong</span>
+        <span class="legend-pill w-gale">28&ndash;33 kn Gale</span>
+        <span class="legend-pill w-storm">34+ kn Severe</span>
+      </div>
+      <span>Arrows show wind flow direction (blowing toward)</span>
+    </div>
+
+    <section class="table-card">
+      <table class="xc-grid" id="xcTable" aria-label="3-hourly wind and marine forecast">
+        <tbody>
+          <tr><td style="padding:40px; color:#c8dce6;">Loading Pwllheli wind forecast&hellip;</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="footer-note">
+      <span>Data: NOAA GFS &amp; Open-Meteo Marine (Pwllheli 52.89&deg;N, 4.42&deg;W) &bull; Wind in knots (kn)</span>
+      <span id="updatedText">Updating&hellip;</span>
+    </footer>
+  </div>
+
+  <script>
+    const LAT = 52.8888;
+    const LON = -4.4176;
+    const MARINE_LAT = 52.87;
+    const MARINE_LON = -4.40;
+    const SLOT_COUNT = 16; // 16 x 3-hour slots = 48 hours of clean, TV-readable columns
+    const REFRESH_MS = 15 * 60 * 1000;
+
+    const WMO_ICONS = {
+      0: ["☀️", "🌙"], 1: ["🌤️", "🌙"], 2: ["⛅", "☁️"], 3: ["☁️", "☁️"],
+      45: ["🌫️", "🌫️"], 48: ["🌫️", "🌫️"],
+      51: ["🌦️", "🌧️"], 53: ["🌧️", "🌧️"], 55: ["🌧️", "🌧️"],
+      61: ["🌦️", "🌧️"], 63: ["🌧️", "🌧️"], 65: ["🌧️", "🌧️"],
+      71: ["🌨️", "🌨️"], 73: ["🌨️", "🌨️"], 75: ["❄️", "❄️"],
+      80: ["🌦️", "🌧️"], 81: ["🌧️", "🌧️"], 82: ["⛈️", "⛈️"],
+      95: ["⛈️", "⛈️"], 96: ["⛈️", "⛈️"], 99: ["⛈️", "⛈️"]
+    };
+
+    function getIcon(code, isDay) {
+      const pair = WMO_ICONS[code] || ["⛅", "☁️"];
+      return isDay ? pair[0] : pair[1];
+    }
+
+    function degToCompass(deg) {
+      const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+      return dirs[Math.round(((deg % 360) / 22.5)) % 16];
+    }
+
+    function windClass(kn) {
+      if (kn >= 34) return "w-storm";
+      if (kn >= 28) return "w-gale";
+      if (kn >= 22) return "w-strong";
+      if (kn >= 16) return "w-fresh";
+      if (kn >= 10) return "w-mod";
+      return "w-calm";
+    }
+
+    function knotsToBeaufort(kn) {
+      const bounds = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64];
+      let f = 0;
+      while (f < bounds.length && kn >= bounds[f]) f++;
+      return f;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      document.getElementById("clockDate").textContent = now.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    async function loadWindData() {
+      const updatedEl = document.getElementById("updatedText");
+      try {
+        const gfsUrl =
+          `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+          `&models=gfs_seamless&wind_speed_unit=kn&timezone=Europe%2FLondon` +
+          `&hourly=temperature_2m,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day` +
+          `&forecast_days=4`;
+
+        const marineUrl =
+          `https://marine-api.open-meteo.com/v1/marine?latitude=${MARINE_LAT}&longitude=${MARINE_LON}` +
+          `&timezone=Europe%2FLondon&hourly=wave_height,wave_period&forecast_days=4`;
+
+        const [wRes, mRes] = await Promise.all([
+          fetch(gfsUrl),
+          fetch(marineUrl).catch(() => null)
+        ]);
+
+        if (!wRes.ok) throw new Error(`GFS HTTP ${wRes.status}`);
+        const wData = await wRes.json();
+        const mData = mRes && mRes.ok ? await mRes.json() : null;
+
+        renderMatrix(wData, mData);
+        const nowStr = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        updatedEl.textContent = `Updated ${nowStr}`;
+      } catch (err) {
+        updatedEl.textContent = `Offline / retrying soon (${err.message})`;
+      }
+    }
+
+    function renderMatrix(w, m) {
+      const h = w.hourly;
+      const marineMap = new Map();
+      if (m && m.hourly) {
+        m.hourly.time.forEach((t, i) => {
+          marineMap.set(t, {
+            wh: m.hourly.wave_height?.[i],
+            wp: m.hourly.wave_period?.[i]
+          });
+        });
+      }
+
+      // Start at the nearest 3-hour boundary from now (00, 03, 06, 09, 12, 15, 18, 21)
+      const now = new Date();
+      const slots = [];
+      for (let i = 0; i < h.time.length && slots.length < SLOT_COUNT; i++) {
+        const dt = new Date(h.time[i]);
+        const hr = dt.getHours();
+        if (dt.getTime() >= now.getTime() - 90 * 60 * 1000 && hr % 3 === 0) {
+          const marine = marineMap.get(h.time[i]) || {};
+          slots.push({
+            iso: h.time[i],
+            date: dt,
+            dayKey: h.time[i].slice(0, 10),
+            hourLabel: `${String(hr).padStart(2, "0")}:00`,
+            icon: getIcon(h.weather_code[i], h.is_day[i]),
+            wind: Math.round(h.wind_speed_10m[i] ?? 0),
+            gust: Math.round(h.wind_gusts_10m[i] ?? 0),
+            dir: Math.round(h.wind_direction_10m[i] ?? 0),
+            temp: Math.round(h.temperature_2m[i] ?? 0),
+            rain: Number(h.precipitation[i] ?? 0),
+            press: Math.round(h.pressure_msl[i] ?? 0),
+            waveH: marine.wh,
+            waveP: marine.wp
+          });
+        }
+      }
+
+      // Group columns by day for header spans
+      const dayGroups = [];
+      slots.forEach((s) => {
+        const last = dayGroups[dayGroups.length - 1];
+        if (last && last.dayKey === s.dayKey) {
+          last.count++;
+        } else {
+          const isToday = s.date.toDateString() === now.toDateString();
+          const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+          const isTomorrow = s.date.toDateString() === tomorrow.toDateString();
+          const label = isToday
+            ? "Today"
+            : isTomorrow
+              ? "Tomorrow"
+              : s.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+          dayGroups.push({ dayKey: s.dayKey, label, count: 1 });
+        }
+      });
+
+      const isNewDay = (idx) => idx > 0 && slots[idx].dayKey !== slots[idx - 1].dayKey;
+
+      const dayRow = `
+        <tr>
+          <th class="row-label">Day</th>
+          ${dayGroups.map((g) => `<th class="day-banner" colspan="${g.count}">${g.label}</th>`).join("")}
+        </tr>
+      `;
+
+      const timeRow = `
+        <tr>
+          <th class="row-label">Time</th>
+          ${slots.map((s, i) => `<td class="time-cell ${isNewDay(i) ? "day-divider" : ""}">${s.hourLabel}</td>`).join("")}
+        </tr>
+      `;
+
+      const skyRow = `
+        <tr>
+          <th class="row-label">Sky</th>
+          ${slots.map((s, i) => `<td class="sky-cell ${isNewDay(i) ? "day-divider" : ""}">${s.icon}</td>`).join("")}
+        </tr>
+      `;
+
+      const windRow = `
+        <tr>
+          <th class="row-label">Wind (kn)</th>
+          ${slots.map((s, i) => `<td class="wind-cell ${windClass(s.wind)} ${isNewDay(i) ? "day-divider" : ""}">${s.wind}</td>`).join("")}
+        </tr>
+      `;
+
+      const gustRow = `
+        <tr>
+          <th class="row-label">Gusts (kn)</th>
+          ${slots.map((s, i) => `<td class="gust-cell ${windClass(s.gust)} ${isNewDay(i) ? "day-divider" : ""}">${s.gust}</td>`).join("")}
+        </tr>
+      `;
+
+      const dirRow = `
+        <tr>
+          <th class="row-label">Direction</th>
+          ${slots.map((s, i) => {
+            const rot = (s.dir + 180) % 360;
+            const comp = degToCompass(s.dir);
+            return `
+              <td class="dir-cell ${isNewDay(i) ? "day-divider" : ""}">
+                <div class="dir-wrap">
+                  <svg class="dir-arrow" viewBox="0 0 24 24" style="transform: rotate(${rot}deg);">
+                    <path d="M12 2L18 20L12 15.5L6 20L12 2Z" fill="#7dd3fc" />
+                  </svg>
+                  <span class="dir-label">${comp}</span>
+                </div>
+              </td>
+            `;
+          }).join("")}
+        </tr>
+      `;
+
+      const forceRow = `
+        <tr>
+          <th class="row-label">Beaufort</th>
+          ${slots.map((s, i) => `<td class="force-cell ${isNewDay(i) ? "day-divider" : ""}">F${knotsToBeaufort(s.wind)}</td>`).join("")}
+        </tr>
+      `;
+
+      const waveRow = `
+        <tr>
+          <th class="row-label">Waves</th>
+          ${slots.map((s, i) => {
+            const hTxt = s.waveH != null ? `${s.waveH.toFixed(1)}m` : "--";
+            const pTxt = s.waveP != null ? `${Math.round(s.waveP)}s` : "";
+            return `<td class="wave-cell ${isNewDay(i) ? "day-divider" : ""}">${hTxt}<span class="wave-sub">${pTxt}</span></td>`;
+          }).join("")}
+        </tr>
+      `;
+
+      const tempRow = `
+        <tr>
+          <th class="row-label">Temp</th>
+          ${slots.map((s, i) => `<td class="temp-cell ${isNewDay(i) ? "day-divider" : ""}">${s.temp}&deg;C</td>`).join("")}
+        </tr>
+      `;
+
+      const rainRow = `
+        <tr>
+          <th class="row-label">Rain (mm)</th>
+          ${slots.map((s, i) => {
+            const wet = s.rain >= 0.1;
+            return `<td class="rain-cell ${wet ? "wet" : ""} ${isNewDay(i) ? "day-divider" : ""}">${wet ? s.rain.toFixed(1) : "0"}</td>`;
+          }).join("")}
+        </tr>
+      `;
+
+      const pressRow = `
+        <tr>
+          <th class="row-label">Pressure</th>
+          ${slots.map((s, i) => `<td class="press-cell ${isNewDay(i) ? "day-divider" : ""}">${s.press}</td>`).join("")}
+        </tr>
+      `;
+
+      document.getElementById("xcTable").innerHTML = `
+        <tbody>
+          ${dayRow}
+          ${timeRow}
+          ${skyRow}
+          ${windRow}
+          ${gustRow}
+          ${dirRow}
+          ${forceRow}
+          ${waveRow}
+          ${tempRow}
+          ${rainRow}
+          ${pressRow}
+        </tbody>
+      `;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    loadWindData();
+    setInterval(loadWindData, REFRESH_MS);
+    window.addEventListener("online", loadWindData);
+  </script>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pwllheli Tide Times | Hafan Pwllheli Marina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Vollkorn+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #112B40;
+      --slate: #497B91;
+      --mist: #A4BDC8;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(164, 189, 200, 0.24);
+      --text: #ffffff;
+      --muted: #c8dce6;
+      --accent: #38bdf8;
+      --high: #7dd3fc;
+      --low: #94a3b8;
+      --now: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 82% 14%, #1d4463 0%, #112B40 48%, #0a1b2a 100%);
+      color: var(--text);
+      font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: clamp(12px, 1.8vh, 22px);
+      padding: clamp(18px, 2.4vh, 32px) clamp(24px, 3vw, 48px);
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      height: clamp(44px, 5.5vh, 66px);
+      width: auto;
+      display: block;
+    }
+
+    .title-group h1 {
+      font-family: "Vollkorn SC", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: clamp(0.85rem, 1.1vw, 1rem);
+      color: var(--mist);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--high);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .clock-right {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      font-size: clamp(0.85rem, 1vw, 1rem);
+      color: var(--mist);
+      margin-top: 2px;
+    }
+
+    /* Today's tide events strip */
+    .today-grid {
+      display: grid;
+      grid-template-columns: 1.15fr repeat(4, 1fr);
+      gap: clamp(10px, 1.3vw, 18px);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: clamp(14px, 1.8vh, 20px) clamp(14px, 1.6vw, 22px);
+      backdrop-filter: blur(8px);
+    }
+
+    .status-card {
+      background: linear-gradient(135deg, rgba(73, 123, 145, 0.36), rgba(17, 43, 64, 0.7));
+      border-color: rgba(125, 211, 252, 0.4);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--mist);
+      margin-bottom: 6px;
+    }
+
+    .tide-state {
+      font-size: clamp(1.6rem, 2.5vw, 2.3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .tide-countdown {
+      margin-top: 6px;
+      font-size: clamp(0.95rem, 1.2vw, 1.12rem);
+      color: var(--high);
+      font-weight: 600;
+    }
+
+    .event-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .event-card.next {
+      border-color: var(--now);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .next-pill {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      background: var(--now);
+      color: #0b1e2e;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .event-type {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .event-type.high { color: var(--high); }
+    .event-type.low { color: var(--mist); }
+
+    .event-time {
+      font-size: clamp(1.8rem, 2.9vw, 2.7rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-height {
+      font-size: clamp(1rem, 1.3vw, 1.2rem);
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Middle: SVG Curve + Upcoming days */
+    .main-split {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: clamp(12px, 1.6vw, 22px);
+      min-height: 0;
+    }
+
+    .chart-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chart-wrap {
+      flex: 1;
+      min-height: 180px;
+      position: relative;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Upcoming days table */
+    .days-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .days-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .day-row {
+      background: rgba(11, 30, 46, 0.45);
+      border: 1px solid rgba(164, 189, 200, 0.16);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .day-row-head {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--high);
+    }
+
+    .day-events {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: clamp(0.88rem, 1.05vw, 1rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-ev-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag-hw {
+      color: var(--high);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .tag-lw {
+      color: var(--mist);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: rgba(200, 220, 230, 0.78);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand-left">
+        <img src="assets/logo.png" alt="Hafan Pwllheli Marina" class="logo" />
+        <div class="title-group">
+          <h1>Pwllheli Tide Times</h1>
+          <div class="subtitle">
+            <span>Port ID 0483 &bull; Pwllheli, Gwynedd</span>
+            <span class="badge" id="sourceBadge">Loading tide data&hellip;</span>
+          </div>
+        </div>
+      </div>
+      <div class="clock-right">
+        <div class="clock-time" id="clockTime">--:--</div>
+        <div class="clock-date" id="clockDate"></div>
+      </div>
+    </header>
+
+    <section class="today-grid" id="todayGrid">
+      <div class="card status-card">
+        <div class="card-kicker">Current Tide</div>
+        <div class="tide-state" id="tideState">Loading&hellip;</div>
+        <div class="tide-countdown" id="tideCountdown"></div>
+      </div>
+    </section>
+
+    <section class="main-split">
+      <div class="card chart-card">
+        <div class="card-kicker">Today&rsquo;s 24-Hour Tidal Curve</div>
+        <div class="chart-wrap" id="chartWrap"></div>
+      </div>
+
+      <div class="card days-card">
+        <div class="card-kicker">Upcoming Days</div>
+        <div class="days-list" id="daysList"></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span id="disclaimerText">For general information only &mdash; not to be used for navigation.</span>
+      <span id="updatedText">Updating&hellip;</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // OPTIONAL: Paste a free UKHO Admiralty Discovery API key below to use
+    // official Admiralty Chart Datum tide times for Pwllheli (Port 0483).
+    // Free portal: https://admiraltyapi.portal.azure-api.net/
+    // Leave blank ("") to use the built-in zero-key Open-Meteo marine tide model.
+    // =========================================================================
+    const ADMIRALTY_API_KEY = "";
+    const ADMIRALTY_STATION_ID = "0483";
+
+    const MARINE_LAT = 52.87;
+    const MARINE_LON = -4.40;
+    const PWLLHELI_MSL_TO_CD_OFFSET = 2.65; // Approx MSL above Chart Datum at Pwllheli (m)
+    const REFRESH_MS = 15 * 60 * 1000;
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      document.getElementById("clockDate").textContent = now.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function fmtTime(date) {
+      return date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function sameLocalDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate();
+    }
+
+    // Parabolic interpolation around hourly samples to pinpoint High/Low turning times
+    function extractTurningPoints(times, heights) {
+      const events = [];
+      for (let i = 1; i < heights.length - 1; i++) {
+        const y0 = heights[i - 1];
+        const y1 = heights[i];
+        const y2 = heights[i + 1];
+        if (y0 == null || y1 == null || y2 == null) continue;
+
+        const isHigh = y1 >= y0 && y1 > y2;
+        const isLow = y1 <= y0 && y1 < y2;
+        if (!isHigh && !isLow) continue;
+
+        const denom = (y0 - 2 * y1 + y2);
+        let deltaH = 0;
+        let peakY = y1;
+        if (Math.abs(denom) > 1e-6) {
+          deltaH = Math.max(-0.5, Math.min(0.5, 0.5 * (y0 - y2) / denom));
+          peakY = y1 - 0.25 * (y0 - y2) * deltaH;
+        }
+
+        const baseMs = new Date(times[i]).getTime();
+        const peakDate = new Date(baseMs + deltaH * 3600 * 1000);
+        events.push({
+          type: isHigh ? "HighWater" : "LowWater",
+          date: peakDate,
+          height: peakY
+        });
+      }
+      return events;
+    }
+
+    async function loadTides() {
+      const updatedEl = document.getElementById("updatedText");
+      try {
+        if (ADMIRALTY_API_KEY.trim()) {
+          await loadAdmiraltyTides(ADMIRALTY_API_KEY.trim());
+        } else {
+          await loadOpenMeteoTides();
+        }
+        updatedEl.textContent = `Updated ${fmtTime(new Date())}`;
+      } catch (err) {
+        updatedEl.textContent = `Offline / retrying soon (${err.message})`;
+      }
+    }
+
+    async function loadAdmiraltyTides(apiKey) {
+      const url = `https://admiraltyapi.azure-api.net/uktidalapi/api/V1/Stations/${ADMIRALTY_STATION_ID}/TidalEvents?duration=5`;
+      const res = await fetch(url, {
+        headers: { "Ocp-Apim-Subscription-Key": apiKey }
+      });
+      if (!res.ok) throw new Error(`UKHO HTTP ${res.status}`);
+      const raw = await res.json();
+
+      const events = raw.map((ev) => ({
+        type: ev.EventType,
+        date: new Date(ev.DateTime),
+        height: Number(ev.Height)
+      })).sort((a, b) => a.date - b.date);
+
+      document.getElementById("sourceBadge").textContent = "UKHO Admiralty Tidal API";
+      document.getElementById("disclaimerText").textContent =
+        "Official UKHO Admiralty tidal predictions (Chart Datum) • Not for navigation.";
+
+      // Synthesize smooth cosine curve through UKHO turning points for today
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+      const curvePoints = [];
+      for (let m = 0; m <= 24 * 60; m += 20) {
+        const t = new Date(startOfDay.getTime() + m * 60000);
+        const h = interpolateFromEvents(events, t);
+        if (h != null) curvePoints.push({ date: t, height: h });
+      }
+
+      renderTides(events, curvePoints, "m CD");
+    }
+
+    function interpolateFromEvents(events, targetDate) {
+      const tMs = targetDate.getTime();
+      for (let i = 0; i < events.length - 1; i++) {
+        const t0 = events[i].date.getTime();
+        const t1 = events[i + 1].date.getTime();
+        if (tMs >= t0 && tMs <= t1 && t1 > t0) {
+          const frac = (tMs - t0) / (t1 - t0);
+          const cos = (1 - Math.cos(Math.PI * frac)) / 2;
+          return events[i].height + (events[i + 1].height - events[i].height) * cos;
+        }
+      }
+      return null;
+    }
+
+    async function loadOpenMeteoTides() {
+      const url =
+        `https://marine-api.open-meteo.com/v1/marine?latitude=${MARINE_LAT}&longitude=${MARINE_LON}` +
+        `&timezone=Europe%2FLondon&hourly=sea_level_height_msl&past_days=1&forecast_days=5`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Marine HTTP ${res.status}`);
+      const data = await res.json();
+
+      const times = data.hourly.time;
+      const heightsCD = data.hourly.sea_level_height_msl.map((v) =>
+        v == null ? null : Math.max(0.1, v + PWLLHELI_MSL_TO_CD_OFFSET)
+      );
+
+      const events = extractTurningPoints(times, heightsCD);
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 24, 0, 0);
+
+      const curvePoints = [];
+      for (let i = 0; i < times.length; i++) {
+        const d = new Date(times[i]);
+        if (d >= startOfDay && d <= endOfDay && heightsCD[i] != null) {
+          curvePoints.push({ date: d, height: heightsCD[i] });
+        }
+      }
+
+      document.getElementById("sourceBadge").textContent = "Modelled Tide Estimate (Approx. CD)";
+      document.getElementById("disclaimerText").textContent =
+        "Modelled tide estimate (Open-Meteo Marine) — not for navigation. Add a free UKHO API key in pwllheli-tides.html for official Admiralty times.";
+
+      renderTides(events, curvePoints, "m");
+    }
+
+    function renderTides(events, curvePoints, unitLabel) {
+      const now = new Date();
+      const todayEvents = events.filter((e) => sameLocalDay(e.date, now));
+      const nextEvent = events.find((e) => e.date > now);
+
+      // Current state (Rising if next event is HighWater, Falling if LowWater)
+      const stateEl = document.getElementById("tideState");
+      const countEl = document.getElementById("tideCountdown");
+
+      if (nextEvent) {
+        const rising = nextEvent.type === "HighWater";
+        stateEl.textContent = rising ? "▲ Rising Tide" : "▼ Falling Tide";
+        const diffMin = Math.max(1, Math.round((nextEvent.date - now) / 60000));
+        const hrs = Math.floor(diffMin / 60);
+        const mins = diffMin % 60;
+        const nextLabel = rising ? "High Water" : "Low Water";
+        countEl.textContent = `${nextLabel} at ${fmtTime(nextEvent.date)} (in ${hrs}h ${mins}m)`;
+      } else {
+        stateEl.textContent = "Tide Data";
+        countEl.textContent = "";
+      }
+
+      // Today's cards
+      const grid = document.getElementById("todayGrid");
+      grid.querySelectorAll(".event-card").forEach((el) => el.remove());
+
+      const slots = todayEvents.slice(0, 4);
+      grid.style.gridTemplateColumns = `1.2fr repeat(${Math.max(1, slots.length)}, 1fr)`;
+
+      slots.forEach((ev) => {
+        const isHigh = ev.type === "HighWater";
+        const isNext = nextEvent && Math.abs(ev.date - nextEvent.date) < 60000;
+        const card = document.createElement("div");
+        card.className = "card event-card" + (isNext ? " next" : "");
+        card.innerHTML = `
+          ${isNext ? '<span class="next-pill">Next</span>' : ""}
+          <div class="event-type ${isHigh ? "high" : "low"}">${isHigh ? "▲ High Water" : "▼ Low Water"}</div>
+          <div class="event-time">${fmtTime(ev.date)}</div>
+          <div class="event-height">${ev.height.toFixed(2)} ${unitLabel}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // SVG 24-hour curve
+      renderChart(curvePoints, todayEvents, now, unitLabel);
+
+      // Upcoming 3 days
+      const daysEl = document.getElementById("daysList");
+      daysEl.innerHTML = "";
+      for (let dOffset = 1; dOffset <= 4; dOffset++) {
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dOffset);
+        const dayEvs = events.filter((e) => sameLocalDay(e.date, target));
+        if (dayEvs.length === 0) continue;
+
+        const dayTitle = target.toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "short"
+        });
+
+        const evHtml = dayEvs.map((ev) => {
+          const isHigh = ev.type === "HighWater";
+          return `<span class="day-ev-tag"><span class="${isHigh ? "tag-hw" : "tag-lw"}">${isHigh ? "HW" : "LW"}</span> ${fmtTime(ev.date)} (${ev.height.toFixed(1)}m)</span>`;
+        }).join("");
+
+        const row = document.createElement("div");
+        row.className = "day-row";
+        row.innerHTML = `
+          <div class="day-row-head">${dayTitle}</div>
+          <div class="day-events">${evHtml}</div>
+        `;
+        daysEl.appendChild(row);
+      }
+    }
+
+    let lastChartArgs = null;
+
+    function renderChart(points, todayEvents, now, unitLabel) {
+      lastChartArgs = [points, todayEvents, now, unitLabel];
+      const wrap = document.getElementById("chartWrap");
+      if (!points || points.length < 2) {
+        wrap.innerHTML = "";
+        return;
+      }
+
+      const W = Math.max(540, Math.round(wrap.clientWidth || 900));
+      const H = Math.max(220, Math.round(wrap.clientHeight || 320));
+      const padL = 48;
+      const padR = 24;
+      const padT = 30;
+      const padB = 34;
+
+      const startMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0).getTime();
+      const dayMs = 24 * 3600 * 1000;
+
+      const heights = points.map((p) => p.height);
+      const minH = Math.max(0, Math.floor(Math.min(...heights) - 0.5));
+      const maxH = Math.ceil(Math.max(...heights) + 0.6);
+      const spanH = Math.max(1, maxH - minH);
+
+      const xOf = (ms) => padL + ((ms - startMs) / dayMs) * (W - padL - padR);
+      const yOf = (h) => padT + (1 - (h - minH) / spanH) * (H - padT - padB);
+
+      const linePath = points
+        .map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.date.getTime()).toFixed(1)},${yOf(p.height).toFixed(1)}`)
+        .join(" ");
+
+      const lastX = xOf(points[points.length - 1].date.getTime()).toFixed(1);
+      const firstX = xOf(points[0].date.getTime()).toFixed(1);
+      const baseY = (H - padB).toFixed(1);
+      const areaPath = `${linePath} L${lastX},${baseY} L${firstX},${baseY} Z`;
+
+      // Grid lines
+      let gridSvg = "";
+      for (let hVal = minH; hVal <= maxH; hVal += 1) {
+        const y = yOf(hVal).toFixed(1);
+        gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(164,189,200,0.16)" stroke-dasharray="4 4" />`;
+        gridSvg += `<text x="${padL - 10}" y="${Number(y) + 4}" fill="#A4BDC8" font-size="12" text-anchor="end">${hVal}m</text>`;
+      }
+
+      for (let hr = 0; hr <= 24; hr += 3) {
+        const x = xOf(startMs + hr * 3600000).toFixed(1);
+        gridSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="rgba(164,189,200,0.1)" />`;
+        const lbl = hr === 24 ? "24:00" : `${String(hr).padStart(2, "0")}:00`;
+        gridSvg += `<text x="${x}" y="${H - 10}" fill="#A4BDC8" font-size="12" text-anchor="middle">${lbl}</text>`;
+      }
+
+      // Event markers
+      let evSvg = "";
+      todayEvents.forEach((ev) => {
+        const ex = xOf(ev.date.getTime());
+        const ey = yOf(ev.height);
+        const isHigh = ev.type === "HighWater";
+        const labelY = isHigh ? Math.max(18, ey - 14) : Math.min(H - padB - 8, ey + 20);
+        evSvg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5" fill="${isHigh ? "#7dd3fc" : "#A4BDC8"}" stroke="#112B40" stroke-width="2" />`;
+        evSvg += `<text x="${ex.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">${fmtTime(ev.date)} (${ev.height.toFixed(1)}m)</text>`;
+      });
+
+      // Now vertical indicator
+      const nowMs = now.getTime();
+      const nowX = xOf(nowMs);
+      let nowY = yOf(points[0].height);
+      for (let i = 0; i < points.length - 1; i++) {
+        const t0 = points[i].date.getTime();
+        const t1 = points[i + 1].date.getTime();
+        if (nowMs >= t0 && nowMs <= t1 && t1 > t0) {
+          const f = (nowMs - t0) / (t1 - t0);
+          const interpH = points[i].height + (points[i + 1].height - points[i].height) * f;
+          nowY = yOf(interpH);
+          break;
+        }
+      }
+
+      const nowSvg = `
+        <line x1="${nowX.toFixed(1)}" y1="${padT}" x2="${nowX.toFixed(1)}" y2="${H - padB}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" />
+        <circle cx="${nowX.toFixed(1)}" cy="${nowY.toFixed(1)}" r="7" fill="#fbbf24" stroke="#112B40" stroke-width="2.5" />
+      `;
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="tideGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          <path d="${areaPath}" fill="url(#tideGrad)" />
+          <path d="${linePath}" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          ${nowSvg}
+          ${evSvg}
+        </svg>
+      `;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    loadTides();
+    setInterval(loadTides, REFRESH_MS);
+    window.addEventListener("online", loadTides);
+    window.addEventListener("resize", () => {
+      if (lastChartArgs) renderChart(...lastChartArgs);
+    });
+  </script>
+</body>
+</html>
