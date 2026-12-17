@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pwllheli Dashboard</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Segoe UI, Arial, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        background: #0f172a;
+        color: white;
+        overflow: hidden;
+    }
+
+    .screen {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+        padding: 40px;
+    }
+
+    .active {
+        display: flex;
+        flex-direction: column;
+    }
+
+    h1 {
+        margin: 0 0 25px;
+        color: #38bdf8;
+        font-size: 3rem;
+    }
+
+    .card {
+        background: #1e293b;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    .value {
+        font-size: 4rem;
+        font-weight: bold;
+    }
+
+    .subtitle {
+        font-size: 1.5rem;
+        opacity: 0.8;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2,1fr);
+        gap: 20px;
+    }
+
+    .time {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        font-size: 1.5rem;
+        color: #94a3b8;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 1.5rem;
+    }
+
+    td {
+        padding: 10px;
+        border-bottom: 1px solid #334155;
+    }
+
+    a {
+        color: #38bdf8;
+        font-size: 2rem;
+    }
+</style>
+</head>
+<body>
+
+<div class="time" id="clock"></div>
+
+<!-- WEATHER -->
+<div class="screen active">
+    <h1>Pwllheli Weather</h1>
+
+    <div class="card">
+        <div class="value" id="temp">--°C</div>
+        <div class="subtitle" id="conditions">Loading...</div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Wind</h2>
+            <div id="wind">-- mph</div>
+        </div>
+
+        <div class="card">
+            <h2>Humidity</h2>
+            <div id="humidity">--%</div>
+        </div>
+    </div>
+</div>
+
+<!-- TIDES -->
+<div class="screen">
+    <h1>Pwllheli Tide Times</h1>
+
+    <div class="card">
+        <table id="tides">
+            <tr>
+                <td>Loading tide data...</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- XC WEATHER -->
+<div class="screen">
+    <h1>XCWeather</h1>
+
+    <div class="card">
+        <p style="font-size:2rem;">
+            Wind Forecast for Pwllheli
+        </p>
+
+        <a href="https://www.xcweather.co.uk/forecast/pwllheli" target="_blank">
+            Open XCWeather Forecast
+        </a>
+
+        <p style="margin-top:30px;font-size:1.5rem">
+            Refreshes every 10 minutes.
+        </p>
+    </div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="screen">
+    <h1>Pwllheli Marine Overview</h1>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Temperature</h2>
+            <div id="oTemp">--°C</div>
+        </div>
+
+        <div class="card">
+            <h2>Wind</h2>
+            <div id="oWind">-- mph</div>
+        </div>
+
+        <div class="card">
+            <h2>Conditions</h2>
+            <div id="oCond">--</div>
+        </div>
+
+        <div class="card">
+            <h2>Next Tide</h2>
+            <div id="nextTide">--</div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+// --------------------
+// CONFIG
+// --------------------
+
+// OpenWeatherMap API key
+const WEATHER_API_KEY = "YOUR_OPENWEATHER_API_KEY";
+
+// WorldTides API key
+const TIDES_API_KEY = "YOUR_WORLDTIDES_API_KEY";
+
+// Pwllheli coordinates
+const LAT = 52.889;
+const LON = -4.416;
+
+
+// --------------------
+// CLOCK
+// --------------------
+
+function updateClock() {
+    document.getElementById('clock').innerText =
+        new Date().toLocaleString('en-GB');
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+
+// --------------------
+// WEATHER
+// --------------------
+
+async function loadWeather() {
+
+    try {
+
+        const url =
+            `https://api.openweathermap.org/data/2.5/weather?lat=${LAT}&lon=${LON}&units=metric&appid=${WEATHER_API_KEY}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        document.getElementById('temp').innerText =
+            Math.round(data.main.temp) + "°C";
+
+        document.getElementById('conditions').innerText =
+            data.weather[0].description;
+
+        document.getElementById('wind').innerText =
+            Math.round(data.wind.speed * 2.237) + " mph";
+
+        document.getElementById('humidity').innerText =
+            data.main.humidity + "%";
+
+        document.getElementById('oTemp').innerText =
+            Math.round(data.main.temp) + "°C";
+
+        document.getElementById('oWind').innerText =
+            Math.round(data.wind.speed * 2.237) + " mph";
+
+        document.getElementById('oCond').innerText =
+            data.weather[0].description;
+
+    }
+    catch(err) {
+        console.error(err);
+    }
+}
+
+
+// --------------------
+// TIDES
+// --------------------
+
+async function loadTides() {
+
+    try {
+
+        const url =
+        `https://www.worldtides.info/api/v3?heights&extremes&lat=${LAT}&lon=${LON}&key=${TIDES_API_KEY}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const table = document.getElementById('tides');
+
+        table.innerHTML = "";
+
+        data.extremes.slice(0,6).forEach(tide => {
+
+            const row = document.createElement('tr');
+
+            const date =
+                new Date(tide.date).toLocaleString("en-GB");
+
+            row.innerHTML =
+                `<td>${tide.type}</td>
+                 <td>${date}</td>`;
+
+            table.appendChild(row);
+
+        });
+
+        if(data.extremes.length > 0) {
+
+            document.getElementById('nextTide').innerText =
+                `${data.extremes[0].type} ${new Date(data.extremes[0].date)
+                    .toLocaleTimeString("en-GB",{hour:'2-digit',minute:'2-digit'})}`;
+
+        }
+
+    }
+    catch(err) {
+        console.error(err);
+    }
+}
+
+
+// --------------------
+// SCREEN ROTATION
+// --------------------
+
+const screens =
+    document.querySelectorAll('.screen');
+
+let current = 0;
+
+setInterval(() => {
+
+    screens[current].classList.remove('active');
+
+    current++;
+
+    if(current >= screens.length)
+        current = 0;
+
+    screens[current].classList.add('active');
+
+}, 30000);
+
+
+// --------------------
+// REFRESH DATA
+// --------------------
+
+loadWeather();
+loadTides();
+
+setInterval(loadWeather, 600000);
+setInterval(loadTides, 600000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,4 @@
+& "C:\Program Files (x86)\dotnet-core-uninstall\dotnet-core-uninstall.exe" remove 8.0.34 --runtime --x64 --yes
+& "C:\Program Files (x86)\dotnet-core-uninstall\dotnet-core-uninstall.exe" remove 8.0.34 --aspnet-runtime --x64 --yes
+& "C:\Program Files (x86)\dotnet-core-uninstall\dotnet-core-uninstall.exe" remove 8.0.34 --windows-desktop-runtime --x64 --yes
+& "C:\Program Files (x86)\dotnet-core-uninstall\dotnet-core-uninstall.exe" remove 8.0.34 --windows-desktop-runtime --x86 --yes

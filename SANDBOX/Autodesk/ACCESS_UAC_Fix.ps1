@@ -1,0 +1,1 @@
+$RegistryPath = "HKLM:\Software\Autodesk\ODIS"; if (-not (Test-Path $RegistryPath)) { New-Item -Path $RegistryPath -Force | Out-Null }; New-ItemProperty -Path $RegistryPath -Name "AllowSystemContextInstall" -Value "1" -PropertyType String -Force | Out-Null
