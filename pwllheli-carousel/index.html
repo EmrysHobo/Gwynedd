@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pwllheli Weather &amp; Tides Carousel</title>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --bar-bg: rgba(13, 22, 36, 0.96);
+      --surface: #152238;
+      --surface-hover: #1e3150;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --danger: #f87171;
+      --bar-height: 54px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top control bar */
+    .topbar {
+      position: relative;
+      height: var(--bar-height);
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .timer-badge {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 7px;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .offset-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      height: 32px;
+      overflow: hidden;
+    }
+
+    .offset-group button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      width: 26px;
+      height: 100%;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .offset-group button:hover {
+      background: var(--surface-hover);
+    }
+
+    .offset-value {
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 6px;
+      min-width: 56px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      line-height: 30px;
+    }
+
+    .offset-value:hover {
+      color: var(--text);
+    }
+
+    .btn-icon {
+      width: 32px;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    /* Progress bar along bottom of topbar */
+    .progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8, #7dd3fc);
+      transition: width 0.2s linear;
+    }
+
+    /* Viewport stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      background: #ffffff;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 2;
+    }
+
+    .slide iframe {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      border: 0;
+      display: block;
+      background: #ffffff;
+      transition: top 0.18s ease, width 0.18s ease, height 0.18s ease, transform 0.18s ease;
+    }
+
+    /* TV Kiosk mode: hidden top bar with subtle hover button to restore */
+    .app.bar-hidden .topbar {
+      display: none;
+    }
+
+    .kiosk-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.25);
+      display: none;
+      pointer-events: none;
+    }
+
+    .app.bar-hidden .kiosk-progress {
+      display: block;
+    }
+
+    .kiosk-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8, #7dd3fc);
+      transition: width 0.2s linear;
+    }
+
+    .show-bar-zone {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 130px;
+      height: 52px;
+      z-index: 35;
+      display: none;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 8px 12px;
+    }
+
+    .app.bar-hidden .show-bar-zone {
+      display: flex;
+    }
+
+    .show-bar-btn {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .show-bar-zone:hover .show-bar-btn,
+    .show-bar-btn:focus {
+      opacity: 1;
+    }
+
+    /* Settings modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      background: #111c2e;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr 92px 86px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-headers {
+      display: grid;
+      grid-template-columns: 1fr 2fr 92px 86px;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"] {
+      width: 100%;
+      background: #0b1320;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 860px) {
+      .brand span {
+        display: none;
+      }
+      .btn-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Pwllheli Dashboard</span>
+      </div>
+
+      <nav class="tabs" id="tabs" aria-label="Carousel pages"></nav>
+
+      <div class="controls">
+        <div class="timer-badge" id="timerBadge" title="Time until next page">30s</div>
+        <div class="offset-group" title="Skip top advert/header on this page (-/+ by 40px, Shift+click by 10px, click value to reset to 0)">
+          <button type="button" id="offsetDownBtn" aria-label="Scroll page up (less top crop)">&minus;</button>
+          <span class="offset-value" id="offsetValue">Top 0px</span>
+          <button type="button" id="offsetUpBtn" aria-label="Scroll page down (more top crop)">+</button>
+        </div>
+        <div class="offset-group" title="Zoom this page (-/+ by 10%, Shift+click by 5%, click value to reset to 100%)">
+          <button type="button" id="zoomOutBtn" aria-label="Zoom out">&minus;</button>
+          <span class="offset-value" id="zoomValue">100%</span>
+          <button type="button" id="zoomInBtn" aria-label="Zoom in">+</button>
+        </div>
+        <button class="btn btn-icon" id="prevBtn" title="Previous page (Left Arrow)">&#8592;</button>
+        <button class="btn btn-icon" id="playPauseBtn" title="Pause / Resume (Space)">&#10074;&#10074;</button>
+        <button class="btn btn-icon" id="nextBtn" title="Next page (Right Arrow)">&#8594;</button>
+        <button class="btn btn-icon" id="reloadBtn" title="Reload current page">&#8635;</button>
+        <button class="btn" id="settingsBtn" title="Configure URLs, top crop, zoom, and interval">
+          &#9881; <span class="btn-label">Settings</span>
+        </button>
+        <button class="btn btn-icon" id="hideBarBtn" title="Hide top bar for TV display (H)">&#9650;</button>
+        <button class="btn btn-icon" id="fullscreenBtn" title="Toggle Fullscreen (F)">&#x26F6;</button>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
+
+    <div class="kiosk-progress">
+      <div class="kiosk-progress-fill" id="kioskProgressFill"></div>
+    </div>
+
+    <div class="show-bar-zone">
+      <button class="btn show-bar-btn" id="showBarBtn" title="Show control bar (H)">&#9660; Controls</button>
+    </div>
+
+    <main class="stage" id="stage">
+      <!-- Iframe slides are generated here -->
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Carousel Settings</h2>
+        <button class="btn btn-icon" id="closeSettingsBtn">&times;</button>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="intervalInput">Rotation Interval (seconds)</label>
+        <input type="number" id="intervalInput" min="5" max="600" step="5" value="30" />
+      </div>
+
+      <div class="field-headers">
+        <span class="field-label" style="margin-bottom:0;">Title</span>
+        <span class="field-label" style="margin-bottom:0;">URL</span>
+        <span class="field-label" style="margin-bottom:0;">Skip Top (px)</span>
+        <span class="field-label" style="margin-bottom:0;">Zoom (%)</span>
+      </div>
+      <div id="slidesForm"></div>
+
+      <div class="modal-note">
+        <strong>TV Kiosk Tips:</strong> Use the <strong>Top</strong> and <strong>Zoom</strong> buttons on the top bar to frame each page live,
+        then press <strong>F</strong> for Fullscreen and <strong>H</strong> (or &#9650;) to hide the top bar. Move your mouse to the top-right corner or press <strong>H</strong> again to show controls.
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" id="resetDefaultsBtn">Reset Defaults</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="cancelSettingsBtn">Cancel</button>
+          <button class="btn btn-primary" id="saveSettingsBtn">Save &amp; Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURE YOUR 4 PAGES HERE (or click "URLs" in the top bar at any time)
+    // =========================================================================
+    const DEFAULT_INTERVAL_SECONDS = 30;
+    const AUTO_REFRESH_MINUTES = 15; // Periodically refresh pages so forecasts stay fresh
+
+    const DEFAULT_SLIDES = [
+      {
+        title: "Pwllheli Weather",
+        url: "https://weather.metoffice.gov.uk/forecast/gckugkp5w",
+        offsetY: 280,
+        zoom: 100
+      },
+      {
+        title: "Pwllheli Tide Times",
+        url: "https://www.tidetimes.org.uk/pwllheli-tide-times",
+        offsetY: 260,
+        zoom: 100
+      },
+      {
+        title: "XCWeather Pwllheli",
+        url: "https://www.xcweather.co.uk/forecast/Pwllheli",
+        offsetY: 220,
+        zoom: 100
+      },
+      {
+        title: "Pwllheli Wind Map",
+        // Official Windy.com embed centered on Pwllheli
+        // Replace this URL with any 4th page you want.
+        url: "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=kt&zoom=11&overlay=wind&product=ecmwf&level=surface&lat=52.8899&lon=-4.4145&message=true",
+        offsetY: 0,
+        zoom: 100
+      }
+    ];
+
+    const STORAGE_KEY = "pwllheli_carousel_config_v2";
+
+    // State
+    let config = loadConfig();
+    let currentIndex = 0;
+    let isPaused = false;
+    let elapsedMs = 0;
+    let lastTick = Date.now();
+
+    // Elements
+    const appEl = document.getElementById("app");
+    const tabsEl = document.getElementById("tabs");
+    const stageEl = document.getElementById("stage");
+    const timerBadgeEl = document.getElementById("timerBadge");
+    const offsetDownBtn = document.getElementById("offsetDownBtn");
+    const offsetUpBtn = document.getElementById("offsetUpBtn");
+    const offsetValueEl = document.getElementById("offsetValue");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomValueEl = document.getElementById("zoomValue");
+    const progressFillEl = document.getElementById("progressFill");
+    const kioskProgressFillEl = document.getElementById("kioskProgressFill");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const reloadBtn = document.getElementById("reloadBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const hideBarBtn = document.getElementById("hideBarBtn");
+    const showBarBtn = document.getElementById("showBarBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+    const settingsModal = document.getElementById("settingsModal");
+    const intervalInput = document.getElementById("intervalInput");
+    const slidesForm = document.getElementById("slidesForm");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const resetDefaultsBtn = document.getElementById("resetDefaultsBtn");
+
+    function normalizeSlide(slide) {
+      return {
+        title: slide.title || "Page",
+        url: slide.url || "",
+        offsetY: Math.max(0, Math.min(2000, Number(slide.offsetY) || 0)),
+        zoom: Math.max(50, Math.min(250, Number(slide.zoom) || 100))
+      };
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.slides) && parsed.slides.length > 0) {
+            return {
+              intervalSeconds: Math.max(5, Number(parsed.intervalSeconds) || DEFAULT_INTERVAL_SECONDS),
+              slides: parsed.slides.map(normalizeSlide)
+            };
+          }
+        }
+      } catch (_) {}
+      return {
+        intervalSeconds: DEFAULT_INTERVAL_SECONDS,
+        slides: DEFAULT_SLIDES.map((s) => ({ ...s }))
+      };
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch (_) {}
+    }
+
+    function applyIframeTransform(iframe, slide) {
+      const offsetY = Math.max(0, Math.min(2000, Number(slide.offsetY) || 0));
+      const zoomPct = Math.max(50, Math.min(250, Number(slide.zoom) || 100));
+      const z = zoomPct / 100;
+
+      iframe.style.top = `-${offsetY}px`;
+      iframe.style.width = `${(100 / z).toFixed(4)}%`;
+      iframe.style.height = `calc(${(100 / z).toFixed(4)}% + ${(offsetY / z).toFixed(2)}px)`;
+      iframe.style.transform = `scale(${z})`;
+    }
+
+    function buildUI() {
+      tabsEl.innerHTML = "";
+      stageEl.innerHTML = "";
+
+      config.slides.forEach((slide, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn";
+        btn.dataset.index = idx;
+        btn.innerHTML = `<span class="tab-num">${idx + 1}</span><span>${escapeHtml(slide.title)}</span>`;
+        btn.addEventListener("click", () => goToSlide(idx));
+        tabsEl.appendChild(btn);
+
+        const slideDiv = document.createElement("div");
+        slideDiv.className = "slide";
+        slideDiv.dataset.index = idx;
+
+        const iframe = document.createElement("iframe");
+        iframe.src = slide.url;
+        iframe.title = slide.title;
+        iframe.loading = "eager";
+        iframe.referrerPolicy = "no-referrer-when-downgrade";
+        applyIframeTransform(iframe, slide);
+
+        slideDiv.appendChild(iframe);
+        stageEl.appendChild(slideDiv);
+      });
+
+      if (currentIndex >= config.slides.length) {
+        currentIndex = 0;
+      }
+
+      activateSlide(currentIndex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function activateSlide(index) {
+      currentIndex = (index + config.slides.length) % config.slides.length;
+      elapsedMs = 0;
+      lastTick = Date.now();
+
+      const tabs = tabsEl.querySelectorAll(".tab-btn");
+      const slides = stageEl.querySelectorAll(".slide");
+
+      tabs.forEach((tab, i) => tab.classList.toggle("active", i === currentIndex));
+      slides.forEach((s, i) => s.classList.toggle("active", i === currentIndex));
+
+      updateViewportControlsUI();
+      updateTimerUI();
+    }
+
+    function updateViewportControlsUI() {
+      const current = config.slides[currentIndex];
+      const px = Math.max(0, Number(current?.offsetY) || 0);
+      const zoom = Math.max(50, Math.min(250, Number(current?.zoom) || 100));
+      offsetValueEl.textContent = `Top ${px}px`;
+      zoomValueEl.textContent = `${zoom}%`;
+    }
+
+    function updateCurrentSlideTransform() {
+      const current = config.slides[currentIndex];
+      const iframe = stageEl.querySelector(`.slide[data-index="${currentIndex}"] iframe`);
+      if (iframe && current) {
+        applyIframeTransform(iframe, current);
+      }
+      saveConfig();
+      updateViewportControlsUI();
+    }
+
+    function adjustCurrentOffset(deltaPx) {
+      const current = config.slides[currentIndex];
+      if (!current) return;
+      current.offsetY = Math.max(0, Math.min(2000, (Number(current.offsetY) || 0) + deltaPx));
+      updateCurrentSlideTransform();
+    }
+
+    function adjustCurrentZoom(deltaPct) {
+      const current = config.slides[currentIndex];
+      if (!current) return;
+      current.zoom = Math.max(50, Math.min(250, (Number(current.zoom) || 100) + deltaPct));
+      updateCurrentSlideTransform();
+    }
+
+    function goToSlide(index) {
+      activateSlide(index);
+    }
+
+    function nextSlide() {
+      activateSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+      activateSlide(currentIndex - 1);
+    }
+
+    function reloadCurrentSlide() {
+      const current = config.slides[currentIndex];
+      const iframe = stageEl.querySelector(`.slide[data-index="${currentIndex}"] iframe`);
+      if (iframe && current) {
+        iframe.src = current.url;
+      }
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      playPauseBtn.innerHTML = isPaused ? "&#9654;" : "&#10074;&#10074;";
+      playPauseBtn.title = isPaused ? "Resume (Space)" : "Pause (Space)";
+      lastTick = Date.now();
+      updateTimerUI();
+    }
+
+    function toggleBarVisibility() {
+      appEl.classList.toggle("bar-hidden");
+    }
+
+    function updateTimerUI() {
+      const totalMs = config.intervalSeconds * 1000;
+      const remainingSec = Math.max(0, Math.ceil((totalMs - elapsedMs) / 1000));
+      const pct = Math.min(100, (elapsedMs / totalMs) * 100);
+      timerBadgeEl.textContent = isPaused ? "Paused" : `${remainingSec}s`;
+      progressFillEl.style.width = `${pct}%`;
+      kioskProgressFillEl.style.width = `${pct}%`;
+    }
+
+    // Main countdown loop
+    function tick() {
+      const now = Date.now();
+      const dt = now - lastTick;
+      lastTick = now;
+
+      if (!isPaused) {
+        elapsedMs += dt;
+        const totalMs = config.intervalSeconds * 1000;
+        if (elapsedMs >= totalMs) {
+          nextSlide();
+        } else {
+          updateTimerUI();
+        }
+      }
+    }
+
+    // Settings Modal
+    function openSettings() {
+      intervalInput.value = config.intervalSeconds;
+      slidesForm.innerHTML = "";
+
+      config.slides.forEach((slide, i) => {
+        const row = document.createElement("div");
+        row.className = "field-row";
+        row.innerHTML = `
+          <input type="text" data-role="title" data-idx="${i}" placeholder="Slide ${i + 1} Title" value="${escapeHtml(slide.title)}" />
+          <input type="url" data-role="url" data-idx="${i}" placeholder="https://..." value="${escapeHtml(slide.url)}" />
+          <input type="number" data-role="offsetY" data-idx="${i}" min="0" max="2000" step="20" value="${Math.max(0, Number(slide.offsetY) || 0)}" title="Pixels to hide from the top of this page" />
+          <input type="number" data-role="zoom" data-idx="${i}" min="50" max="250" step="5" value="${Math.max(50, Math.min(250, Number(slide.zoom) || 100))}" title="Zoom percentage for this page" />
+        `;
+        slidesForm.appendChild(row);
+      });
+
+      settingsModal.classList.add("open");
+    }
+
+    function closeSettings() {
+      settingsModal.classList.remove("open");
+    }
+
+    function applySettingsFromModal() {
+      const newInterval = Math.max(5, Math.min(600, parseInt(intervalInput.value, 10) || DEFAULT_INTERVAL_SECONDS));
+      const titles = slidesForm.querySelectorAll('input[data-role="title"]');
+      const urls = slidesForm.querySelectorAll('input[data-role="url"]');
+      const offsets = slidesForm.querySelectorAll('input[data-role="offsetY"]');
+      const zooms = slidesForm.querySelectorAll('input[data-role="zoom"]');
+
+      const newSlides = [];
+      for (let i = 0; i < urls.length; i++) {
+        const url = urls[i].value.trim();
+        const title = titles[i].value.trim() || `Page ${i + 1}`;
+        const offsetY = Math.max(0, Math.min(2000, parseInt(offsets[i]?.value, 10) || 0));
+        const zoom = Math.max(50, Math.min(250, parseInt(zooms[i]?.value, 10) || 100));
+        if (url) {
+          newSlides.push({ title, url, offsetY, zoom });
+        }
+      }
+
+      if (newSlides.length === 0) {
+        alert("Please provide at least one URL.");
+        return;
+      }
+
+      config = { intervalSeconds: newInterval, slides: newSlides };
+      saveConfig();
+      buildUI();
+      closeSettings();
+    }
+
+    // Event listeners
+    prevBtn.addEventListener("click", prevSlide);
+    nextBtn.addEventListener("click", nextSlide);
+    playPauseBtn.addEventListener("click", togglePause);
+    reloadBtn.addEventListener("click", reloadCurrentSlide);
+
+    offsetUpBtn.addEventListener("click", (e) => adjustCurrentOffset(e.shiftKey ? 10 : 40));
+    offsetDownBtn.addEventListener("click", (e) => adjustCurrentOffset(e.shiftKey ? -10 : -40));
+    offsetValueEl.addEventListener("click", () => {
+      const current = config.slides[currentIndex];
+      if (!current) return;
+      current.offsetY = 0;
+      updateCurrentSlideTransform();
+    });
+
+    zoomInBtn.addEventListener("click", (e) => adjustCurrentZoom(e.shiftKey ? 5 : 10));
+    zoomOutBtn.addEventListener("click", (e) => adjustCurrentZoom(e.shiftKey ? -5 : -10));
+    zoomValueEl.addEventListener("click", () => {
+      const current = config.slides[currentIndex];
+      if (!current) return;
+      current.zoom = 100;
+      updateCurrentSlideTransform();
+    });
+
+    hideBarBtn.addEventListener("click", toggleBarVisibility);
+    showBarBtn.addEventListener("click", toggleBarVisibility);
+
+    settingsBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", closeSettings);
+    cancelSettingsBtn.addEventListener("click", closeSettings);
+    saveSettingsBtn.addEventListener("click", applySettingsFromModal);
+
+    resetDefaultsBtn.addEventListener("click", () => {
+      config = {
+        intervalSeconds: DEFAULT_INTERVAL_SECONDS,
+        slides: DEFAULT_SLIDES.map((s) => ({ ...s }))
+      };
+      saveConfig();
+      buildUI();
+      openSettings();
+    });
+
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (settingsModal.classList.contains("open")) {
+        if (e.key === "Escape") closeSettings();
+        return;
+      }
+      if (e.key === "ArrowRight") nextSlide();
+      else if (e.key === "ArrowLeft") prevSlide();
+      else if (e.key === " ") {
+        e.preventDefault();
+        togglePause();
+      } else if (e.key.toLowerCase() === "f") {
+        fullscreenBtn.click();
+      } else if (e.key.toLowerCase() === "h") {
+        toggleBarVisibility();
+      }
+    });
+
+    // Periodic background refresh so forecasts & tides stay current all day
+    setInterval(() => {
+      stageEl.querySelectorAll(".slide iframe").forEach((iframe, idx) => {
+        if (idx !== currentIndex && config.slides[idx]) {
+          iframe.src = config.slides[idx].url;
+        }
+      });
+    }, AUTO_REFRESH_MINUTES * 60 * 1000);
+
+    // Init
+    buildUI();
+    setInterval(tick, 250);
+  </script>
+</body>
+</html>
