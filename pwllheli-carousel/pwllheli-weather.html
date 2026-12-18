@@ -41,10 +41,9 @@
       width: 100%;
       height: 100%;
       display: grid;
-      grid-template-rows: auto 1fr auto auto;
-      gap: clamp(12px, 1.8vh, 22px);
-      padding: clamp(18px, 2.4vh, 32px) clamp(24px, 3vw, 48px);
-      max-width: 1920px;
+      grid-template-rows: auto auto 1fr 1fr auto;
+      gap: clamp(12px, 1.8vh, 20px);
+      padding: clamp(16px, 2vh, 26px) clamp(24px, 3vw, 48px);
       margin: 0 auto;
     }
 
@@ -129,7 +128,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: clamp(14px, 2vh, 24px) clamp(18px, 2vw, 28px);
+      padding: clamp(12px, 1.5vh, 18px) clamp(18px, 2vw, 26px);
       backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
@@ -137,28 +136,28 @@
     }
 
     .card-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.09em;
       color: var(--mist);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .now-main {
       display: flex;
       align-items: center;
-      gap: clamp(16px, 2vw, 28px);
+      gap: clamp(16px, 2vw, 26px);
     }
 
     .now-icon {
-      font-size: clamp(3.4rem, 6vw, 5.2rem);
+      font-size: clamp(3rem, 4.8vw, 4.4rem);
       line-height: 1;
       flex-shrink: 0;
     }
 
     .now-temp {
-      font-size: clamp(3.2rem, 5.6vw, 5rem);
+      font-size: clamp(2.8rem, 4.6vw, 4.3rem);
       font-weight: 700;
       line-height: 0.95;
       font-variant-numeric: tabular-nums;
@@ -261,77 +260,92 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Hourly strip */
+    /* Forecast sections fill remaining vertical space evenly */
+    .forecast-section {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
     .section-title {
-      font-size: 0.82rem;
+      font-size: clamp(0.85rem, 1vw, 0.98rem);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.09em;
       color: var(--mist);
       margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .hourly-grid {
+      flex: 1;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      gap: clamp(8px, 1vw, 14px);
+      gap: clamp(10px, 1.1vw, 16px);
+      min-height: 0;
     }
 
     .hour-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: clamp(10px, 1.3vh, 15px) 8px;
+      border-radius: 14px;
+      padding: clamp(12px, 1.6vh, 20px) 10px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 0.8vh, 10px);
     }
 
     .hour-time {
-      font-size: clamp(0.85rem, 1.05vw, 1rem);
+      font-size: clamp(1rem, 1.25vw, 1.25rem);
       font-weight: 700;
       color: var(--mist);
     }
 
     .hour-icon {
-      font-size: clamp(1.5rem, 2.3vw, 2rem);
-      margin: 6px 0;
+      font-size: clamp(2.1rem, 3.2vw, 3.1rem);
       line-height: 1;
     }
 
     .hour-temp {
-      font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+      font-size: clamp(1.45rem, 2.1vw, 2.05rem);
       font-weight: 700;
+      line-height: 1.05;
     }
 
     .hour-wind {
-      font-size: clamp(0.78rem, 0.95vw, 0.92rem);
+      font-size: clamp(0.95rem, 1.2vw, 1.2rem);
       color: var(--accent);
       font-weight: 600;
-      margin-top: 4px;
     }
 
     .hour-rain {
-      font-size: clamp(0.74rem, 0.88vw, 0.86rem);
+      font-size: clamp(0.9rem, 1.1vw, 1.1rem);
       color: var(--muted);
-      margin-top: 2px;
     }
 
     /* 7-day strip */
     .daily-grid {
+      flex: 1;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: clamp(8px, 1vw, 14px);
+      gap: clamp(10px, 1.1vw, 16px);
+      min-height: 0;
     }
 
     .day-card {
       background: rgba(11, 30, 46, 0.52);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: clamp(10px, 1.3vh, 14px) 10px;
+      border-radius: 14px;
+      padding: clamp(12px, 1.6vh, 20px) 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-align: center;
-      gap: 4px;
+      gap: clamp(5px, 0.9vh, 11px);
     }
 
     .day-card.today {
@@ -341,38 +355,41 @@
 
     .day-name {
       font-weight: 700;
-      font-size: clamp(0.88rem, 1.05vw, 1.02rem);
+      font-size: clamp(1.05rem, 1.3vw, 1.3rem);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .day-icon {
-      font-size: clamp(1.5rem, 2.2vw, 1.9rem);
-      line-height: 1.1;
+      font-size: clamp(2.1rem, 3.2vw, 3.1rem);
+      line-height: 1;
     }
 
     .day-temps {
-      font-size: clamp(1rem, 1.3vw, 1.2rem);
+      font-size: clamp(1.35rem, 1.9vw, 1.9rem);
       font-weight: 700;
+      line-height: 1.05;
     }
 
     .day-temps .low {
       color: var(--mist);
       font-weight: 400;
-      margin-left: 6px;
+      margin-left: 8px;
     }
 
     .day-extra {
-      font-size: clamp(0.76rem, 0.9vw, 0.88rem);
+      font-size: clamp(0.92rem, 1.15vw, 1.15rem);
       color: var(--muted);
     }
 
-    .status-msg {
-      position: fixed;
-      bottom: 8px;
-      right: 16px;
-      font-size: 0.75rem;
-      color: rgba(200, 220, 230, 0.65);
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: rgba(200, 220, 230, 0.72);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
     }
 
     @media (max-width: 1024px) {
@@ -455,18 +472,21 @@
       </div>
     </section>
 
-    <section>
+    <section class="forecast-section">
       <div class="section-title">Next 16 Hours (2-Hourly)</div>
       <div class="hourly-grid" id="hourlyGrid"></div>
     </section>
 
-    <section>
+    <section class="forecast-section">
       <div class="section-title">7-Day Outlook</div>
       <div class="daily-grid" id="dailyGrid"></div>
     </section>
-  </div>
 
-  <div class="status-msg" id="statusMsg">Updating&hellip;</div>
+    <footer class="footer-note">
+      <span>Hafan Pwllheli Marina &bull; Wind in knots (kn) &amp; mph</span>
+      <span id="statusMsg">Updating&hellip;</span>
+    </footer>
+  </div>
 
   <script>
     const LAT = 52.8888;
