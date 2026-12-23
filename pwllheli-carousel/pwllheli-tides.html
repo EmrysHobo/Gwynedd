@@ -458,7 +458,7 @@
 
       document.getElementById("sourceBadge").textContent = "UKHO Admiralty Tidal API";
       document.getElementById("disclaimerText").textContent =
-        "Official UKHO Admiralty tidal predictions (Chart Datum) • Not for navigation.";
+        "Official UKHO Admiralty tidal predictions (Chart Datum)";
 
       // Synthesize smooth cosine curve through UKHO turning points for today
       const now = new Date();
@@ -515,7 +515,7 @@
 
       document.getElementById("sourceBadge").textContent = "Modelled Tide Estimate (Approx. CD)";
       document.getElementById("disclaimerText").textContent =
-        "Modelled tide estimate (Open-Meteo Marine) — not for navigation. Add a free UKHO API key in pwllheli-tides.html for official Admiralty times.";
+        "Modelled tide estimate (Open-Meteo Marine)";
 
       renderTides(events, curvePoints, "m");
     }
